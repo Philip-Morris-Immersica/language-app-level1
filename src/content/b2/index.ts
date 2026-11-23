@@ -33,6 +33,7 @@ export const B2_LESSON_LOADERS: Record<
   'b2-lesson-05': () => import('./lessons/b2-lesson-05'),
   'b2-lesson-06': () => import('./lessons/b2-lesson-06'),
   'b2-lesson-07': () => import('./lessons/b2-lesson-07'),
+  'b2-lesson-08': () => import('./lessons/b2-lesson-08'),
   // ...
 };
 
@@ -55,6 +56,7 @@ export const B2_LESSONS_METADATA: Array<{
   { id: 'b2-lesson-05', number: 5,  title: 'Работа',                           hasTest: false },
   { id: 'b2-lesson-06', number: 6,  title: 'Приятели',                         hasTest: false },
   { id: 'b2-lesson-07', number: 7,  title: 'Новини и медии',                   hasTest: false },
+  { id: 'b2-lesson-08', number: 8,  title: 'Ваканции и развлечения',           hasTest: false },
 ];
 
 export const B2_NAV_ITEMS: A1NavItem[] = [
@@ -65,6 +67,7 @@ export const B2_NAV_ITEMS: A1NavItem[] = [
   { type: 'lesson', id: 'b2-lesson-05', number: 5,  title: 'Работа' },
   { type: 'lesson', id: 'b2-lesson-06', number: 6,  title: 'Приятели' },
   { type: 'lesson', id: 'b2-lesson-07', number: 7,  title: 'Новини и медии' },
+  { type: 'lesson', id: 'b2-lesson-08', number: 8,  title: 'Ваканции и развлечения' },
 ];
 
 export const B2_TEST_FOLDER_MAP: Record<string, string> = {};
@@ -79,4 +82,5 @@ export const B2_LESSON_EXERCISE_COUNTS: Record<string, number> = {
   'b2-lesson-05': 18,
   'b2-lesson-06': 24,
   'b2-lesson-07': 10,
+  'b2-lesson-08': 14,
 };
