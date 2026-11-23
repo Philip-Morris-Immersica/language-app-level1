@@ -12,6 +12,8 @@ import { MatchPairsDragDrop } from './components/MatchPairsDragDrop';
 import { GrammarTable } from './components/GrammarTable';
 import { B2DragToColumns } from './components/B2DragToColumns';
 import { B2WorkbookFillBlank } from './components/B2WorkbookFillBlank';
+import { InfoList } from './components/InfoList';
+import { SortIntoBoxes } from './components/SortIntoBoxes';
 
 export interface CustomExerciseRendererProps {
   exercise: { id: string; type: string; [key: string]: unknown };
@@ -32,4 +34,8 @@ export const B2_CUSTOM_RENDERERS: Record<string, CustomExerciseRenderer> = {
   // Swipe-to-column sorter: flat green icons, title shown once, long items clamped to 3 lines.
   'b2-drag-to-columns': B2DragToColumns as unknown as CustomExerciseRenderer,
   workbook_fill_blank: B2WorkbookFillBlank as unknown as CustomExerciseRenderer,
+  // Silent text/list block (no audio) — shared reading_text always carries TTS controls.
+  'b2-info-list': InfoList as unknown as CustomExerciseRenderer,
+  // Drag words into 3+ titled boxes (b2-drag-to-columns supports ≤3 swipe columns).
+  'b2-sort-into-boxes': SortIntoBoxes as unknown as CustomExerciseRenderer,
 };

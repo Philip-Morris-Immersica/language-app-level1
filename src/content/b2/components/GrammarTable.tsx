@@ -146,10 +146,11 @@ function ClickTranslateTh({
 }
 
 /** Plain note → one centered line (as in the shared table); multi-line note → heading lines + bullets. */
-function NoteBody({ note }: { note: string }) {
+function NoteBody({ note, accent = false }: { note: string; accent?: boolean }) {
+  const render = (text: string) => (accent ? renderGrammarText(text, 'dark') : renderBoldText(text));
   if (!note.includes('\n')) {
     return (
-      <p className="text-sm md:text-base font-semibold text-gray-800">{renderBoldText(note)}</p>
+      <p className={`text-sm md:text-base text-gray-800 ${accent ? 'font-normal' : 'font-semibold'}`} style={accent ? { color: '#111827' } : undefined}>{render(note)}</p>
     );
   }
   const blocks: ({ kind: 'p'; text: string } | { kind: 'ul'; items: string[] })[] = [];
@@ -170,12 +171,12 @@ function NoteBody({ note }: { note: string }) {
       {blocks.map((b, i) =>
         b.kind === 'p' ? (
           <p key={i} style={NOTE_LINE}>
-            {renderBoldText(b.text)}
+            {render(b.text)}
           </p>
         ) : (
           <ul key={i} style={NOTE_LIST}>
             {b.items.map((item, j) => (
-              <li key={j}>{renderBoldText(item)}</li>
+              <li key={j}>{render(item)}</li>
             ))}
           </ul>
         ),
@@ -361,6 +362,7 @@ export function GrammarTable({ exercise, exerciseId, bare = false, rowAudioOffse
   const colSpan = columns.length > 0 ? columns.length + 1 : (rows[0]?.cells.length ?? 0) + 1;
 
   if (exercise.layout === 'stacked') {
+    const left = !!exercise.alignLeft;
     // Rows with `cardStart` (or every row with `stackDividers`) start a new block separated by a divider line;
     // row indices (audio paths) stay global.
     const stackSegments: { row: (typeof rows)[number]; rIdx: number }[][] = [];
@@ -425,12 +427,12 @@ export function GrammarTable({ exercise, exerciseId, bare = false, rowAudioOffse
                 key={rIdx}
                 onClick={() => playRow(rIdx)}
                 className="cursor-pointer hover:bg-[#f4faee] transition-colors rounded-lg"
-                style={STACK_ROW}
+                style={left ? { ...STACK_ROW, textAlign: 'left' } : STACK_ROW}
               >
                 {row.pronoun && (
                   <div
-                    className="flex items-center justify-center gap-1.5 font-bold text-gray-900 text-sm md:text-base"
-                    style={{ textAlign: 'center' }}
+                    className={`flex items-center ${left ? 'justify-start' : 'justify-center'} gap-1.5 font-bold text-gray-900 text-sm md:text-base`}
+                    style={{ textAlign: left ? 'left' : 'center' }}
                   >
                     <span>{renderGrammarText(row.pronoun, 'neutral')}</span>
                     <AudioIcon className="w-3.5 h-3.5" />
@@ -451,7 +453,8 @@ export function GrammarTable({ exercise, exerciseId, bare = false, rowAudioOffse
                         key={cIdx}
                         style={{
                           ...(plain ? STACK_PLAIN_LINE : dark ? STACK_DARK_LINE : STACK_GREEN_LINE),
-                          ...(icon ? { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.375rem' } : {}),
+                          ...(left ? { textAlign: 'left' as const } : {}),
+                          ...(icon ? { display: 'flex', alignItems: 'center', justifyContent: left ? 'flex-start' : 'center', gap: '0.375rem' } : {}),
                         }}
                       >
                         <span>{plain ? renderGrammarText(/^__[^_]+__$/.test(line) ? line.slice(2, -2) : line, accentBase) : dark ? renderGrammarText(line.slice(2, -2), 'dark') : renderGrammarText(line)}</span>
@@ -592,7 +595,7 @@ export function GrammarTable({ exercise, exerciseId, bare = false, rowAudioOffse
                     )
                   ) : (
                     <td
-                      className={`py-2.5 px-3 md:px-5 font-bold text-[#2d5a1b] text-sm md:text-base border-r border-gray-200 border-b border-b-gray-100 ${widePronouns ? 'w-1/2' : 'min-w-[5rem] md:min-w-[7rem]'} ${exercise.leftPronouns ? 'text-left whitespace-nowrap' : ''}`}
+                      className={`py-2.5 px-3 md:px-5 font-bold text-[#2d5a1b] text-sm md:text-base border-r border-gray-200 border-b border-b-gray-100 ${widePronouns ? 'w-1/2' : 'min-w-[5rem] md:min-w-[7rem]'} ${exercise.leftPronouns ? (widePronouns ? 'text-left' : 'text-left whitespace-nowrap') : ''}`}
                     >
                       {exercise.centerPronouns ? (
                         // Текстът е истински центриран; иконата е извън потока (симетричен падинг от двете страни).
@@ -677,10 +680,10 @@ export function GrammarTable({ exercise, exerciseId, bare = false, rowAudioOffse
             <div
               key={i}
               onClick={() => playNote(i, note)}
-              className="border-2 border-[#7ab356] rounded-lg px-5 py-3 bg-[#f4faee] text-center cursor-pointer hover:bg-[#edf5e4] transition-colors"
+              className={`border-2 border-[#7ab356] rounded-lg px-5 py-3 bg-[#f4faee] ${exercise.leftNotes ? 'text-left' : 'text-center'} cursor-pointer hover:bg-[#edf5e4] transition-colors`}
             >
-              <div className="flex items-center justify-center gap-2">
-                <NoteBody note={note} />
+              <div className={`flex items-center gap-2 ${exercise.leftNotes ? 'justify-start' : 'justify-center'}`}>
+                <NoteBody note={note} accent={exercise.stackText === 'plain' || exercise.stackText === 'plain-regular'} />
                 {!notesNoAudio && <AudioIcon className="w-3.5 h-3.5" />}
               </div>
               <InlineTranslation

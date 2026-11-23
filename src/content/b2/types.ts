@@ -56,6 +56,19 @@ export type B2SelectWordsInlineExercise =
   | (B2SelectWordsInlineBase & { mode: 'scored'; points: number })
   | (B2SelectWordsInlineBase & { mode: 'free'; points?: 0 });
 
+/**
+ * b2-info-list — silent informative block (heading + paragraphs and/or bullet list), no audio,
+ * no points. Needed because shared `reading_text` always shows the listen button / speaker icons.
+ */
+export interface B2InfoListExercise extends B2BaseExercise {
+  type: 'b2-info-list';
+  title: string;
+  heading?: string;
+  paragraphs?: string[];
+  items?: string[];
+  points?: 0;
+}
+
 export interface B2OpinionChoiceExercise extends B2BaseExercise {
   type: 'b2-opinion-choice';
   title: string;
@@ -84,6 +97,12 @@ export interface B2OpinionChoiceExercise extends B2BaseExercise {
 export interface B2MatchPairsDragDropExercise extends B2BaseExercise {
   type: 'b2-match-pairs-dragdrop';
   title: string;
+  /** Optional full text shown above the pairs (e.g. a gap-fill passage with numbered blanks). */
+  passage?: string[];
+  /** Blanks („_______“) of `passage` become the drop fields themselves, in order = `pairs` order; the pair list is hidden. */
+  inlinePassage?: boolean;
+  /** Picture shown above the passage (plain, no zoom). */
+  passageImageUrl?: string;
   pairs: {
     id: string;
     left: string;
@@ -154,6 +173,8 @@ export interface B2GrammarTableExercise extends B2BaseExercise {
   centerPronouns?: boolean;
   /** Keep every first-column word on ONE line, left-aligned (no wrapped/centred multi-word entries like „близо до“). */
   leftPronouns?: boolean;
+  /** Left-align the text of the note boxes (default: centred; list notes are always left-aligned). */
+  leftNotes?: boolean;
   /** Index (in the main `rows`) of the hidden row that holds the audio of `thenTable.rows[0]`; the next ones follow in order. */
   thenTableAudio?: number;
   tableTitle?: string;
@@ -223,6 +244,8 @@ export interface B2GrammarTableExercise extends B2BaseExercise {
    */
   /** `'plain-regular'` — като `'plain'`, но акцентите `**…**` са зелени и НЕудебелени. */
   stackText?: 'plain' | 'plain-regular';
+  /** `layout: 'stacked'` only: heading and lines are left-aligned (default: centred). */
+  alignLeft?: boolean;
 }
 
 /**
@@ -258,7 +281,21 @@ export interface B2WorkbookFillBlankExtras {
   plainNumbers?: boolean;
 }
 
+/**
+ * b2-sort-into-boxes — drag each word from the pool into one of several titled boxes (3+ groups).
+ * `boxId` is the correct box; `alternateBoxIds` lists other accepted boxes for a word.
+ */
+export interface B2SortIntoBoxesExercise extends B2BaseExercise {
+  type: 'b2-sort-into-boxes';
+  title: string;
+  /** One point per word. */
+  points: number;
+  boxes: { id: string; title: string }[];
+  items: { id: string; text: string; boxId: string; alternateBoxIds?: string[] }[];
+}
+
 export type B2Exercise =
+  | B2SortIntoBoxesExercise
   | B2DragToColumnsExercise
   | B2SelectWordsInlineExercise
   | B2OpinionChoiceExercise
