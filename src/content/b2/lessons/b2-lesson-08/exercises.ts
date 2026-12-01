@@ -287,7 +287,7 @@ export const exercises: Exercise[] = [
   {
     id: 'b2-l08-ex-01',
     type: 'reading_text',
-    title: 'УПРАЖНЕНИЕ 2',
+    title: 'ТЕКСТ 2',
     instruction: TEXT_INSTRUCTION,
     instructionKey: 'b2.l01.ex21',
     order: 4,
@@ -549,7 +549,7 @@ export const exercises: Exercise[] = [
   {
     id: 'b2-l08-ex-06',
     type: 'reading_text',
-    title: 'УПРАЖНЕНИЕ 9',
+    title: 'ТЕКСТ 9',
     textTitle: 'Идеалната ваканция',
     instruction: TEXT_INSTRUCTION,
     instructionKey: 'b2.l01.ex21',
@@ -962,7 +962,7 @@ export const exercises: Exercise[] = [
   {
     id: 'b2-l08-ex-12',
     type: 'reading_text',
-    title: 'УПРАЖНЕНИЕ 20',
+    title: 'ТЕКСТ 20',
     textTitle: 'Фестивалите в България',
     instruction: TEXT_INSTRUCTION,
     instructionKey: 'b2.l01.ex21',

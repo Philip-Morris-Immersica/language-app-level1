@@ -371,7 +371,7 @@ export const exercises: Exercise[] = [
   {
     id: 'b2-l09-ex-01',
     type: 'reading_text',
-    title: 'УПРАЖНЕНИЕ 1',
+    title: 'ТЕКСТ 1',
     instruction: TEXT_INSTRUCTION,
     instructionKey: 'b2.l01.ex21',
     order: 2,
@@ -788,7 +788,7 @@ export const exercises: Exercise[] = [
   {
     id: 'b2-l09-ex-11',
     type: 'reading_text',
-    title: 'УПРАЖНЕНИЕ 11',
+    title: 'ТЕКСТ 11',
     instruction: TEXT_INSTRUCTION,
     instructionKey: 'b2.l01.ex21',
     order: 14,
@@ -1153,7 +1153,7 @@ export const exercises: Exercise[] = [
   {
     id: 'b2-l09-ex-19',
     type: 'reading_text',
-    title: 'УПРАЖНЕНИЕ 24',
+    title: 'ТЕКСТ 24',
     instruction: TEXT_INSTRUCTION,
     instructionKey: 'b2.l01.ex21',
     order: 25,
@@ -1224,7 +1224,7 @@ export const exercises: Exercise[] = [
   {
     id: 'b2-l09-ex-21',
     type: 'reading_text',
-    title: 'УПРАЖНЕНИЕ 26',
+    title: 'ТЕКСТ 26',
     instruction: TEXT_INSTRUCTION,
     instructionKey: 'b2.l01.ex21',
     order: 27,
@@ -1281,7 +1281,7 @@ export const exercises: Exercise[] = [
   {
     id: 'b2-l09-ex-23',
     type: 'reading_text',
-    title: 'УПРАЖНЕНИЕ 27',
+    title: 'ТЕКСТ 27',
     instruction: TEXT_INSTRUCTION,
     instructionKey: 'b2.l01.ex21',
     order: 29,
@@ -1357,7 +1357,7 @@ export const exercises: Exercise[] = [
   {
     id: 'b2-l09-ex-26',
     type: 'reading_text',
-    title: 'УПРАЖНЕНИЕ 29',
+    title: 'ТЕКСТ 29',
     instruction: TEXT_INSTRUCTION,
     instructionKey: 'b2.l01.ex21',
     order: 32,

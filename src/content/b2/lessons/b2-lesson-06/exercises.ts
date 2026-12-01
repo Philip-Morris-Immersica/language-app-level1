@@ -77,7 +77,7 @@ function textEx(
     type: 'reading_text',
     ...(opts.continuation
       ? { title: '', hideHeader: true, instruction: '' }
-      : { title: opts.title ?? 'УПРАЖНЕНИЕ 3', instruction: TEXT_INSTRUCTION, instructionKey: 'b2.l01.ex21' }),
+      : { title: (opts.title ?? 'УПРАЖНЕНИЕ 3').replace('УПРАЖНЕНИЕ', 'ТЕКСТ'), instruction: TEXT_INSTRUCTION, instructionKey: 'b2.l01.ex21' }),
     order,
     showDictionary: true,
     ...(opts.voiceGender ? { voiceGender: opts.voiceGender } : {}),

@@ -763,8 +763,6 @@ export const exercises: Exercise[] = [
     points: 7,
     layout: 'single',
     hideSentenceNumbers: true,
-    hideDropdownPlaceholder: true,
-    blankDropdownOptions: ['се', '—'],
     sentences: numberRows([
       fbModel('Събувам _______ обувките, преди да вляза в апартамента.', '—'),
       fb('Детето е малко и не може да _______ обуе само.', ['се'], [['се', '—']]),

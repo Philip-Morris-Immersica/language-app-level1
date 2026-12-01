@@ -376,7 +376,7 @@ export function MatchPairsDragDrop({ exercise, onComplete }: Props) {
             {(() => {
               let blankNo = 0;
               return exercise.passage.map((paragraph, i) => (
-                <p key={i}>
+                <div key={i}>
                   {exercise.inlinePassage
                     ? paragraph.split(/(_{3,})/).map((part, j) => {
                         if (!/_{3,}/.test(part)) return part;
@@ -389,7 +389,7 @@ export function MatchPairsDragDrop({ exercise, onComplete }: Props) {
                         ) : null;
                       })
                     : paragraph}
-                </p>
+                </div>
               ));
             })()}
           </div>

@@ -84,7 +84,7 @@ export const exercises: Exercise[] = [
     order: 2,
     points: 6,
     grammarHighlight: {
-      text: 'Модел: интерес → интересувам се.',
+      text: 'Модел: интересувам се → интерес.',
     },
     pairs: [
       { id: 'p1', left: 'пътувам', correctRight: 'пътуване' },
