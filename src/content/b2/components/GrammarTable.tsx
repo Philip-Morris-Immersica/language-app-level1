@@ -186,13 +186,22 @@ function NoteBody({ note, accent = false }: { note: string; accent?: boolean }) 
 }
 
 /** Table cell: plain text, or — when it contains `\n` — a left-aligned bulleted list (one item per line). */
-function CellBody({ cell, accent = false, regular = false }: { cell: string; accent?: boolean; regular?: boolean }) {
+function CellBody({ cell, accent = false, regular = false, plainLines = false }: { cell: string; accent?: boolean; regular?: boolean; plainLines?: boolean }) {
   const render = (text: string) => (accent ? renderGrammarText(text, regular ? 'regular' : 'dark') : renderBoldText(text));
   if (!cell.includes('\n')) return <>{render(cell)}</>;
   const items = cell
     .split('\n')
     .map(line => line.replace(/^- /, '').trim())
     .filter(Boolean);
+  if (plainLines) {
+    return (
+      <>
+        {items.map((item, i) => (
+          <span key={i} style={{ display: 'block' }}>{render(item)}</span>
+        ))}
+      </>
+    );
+  }
   return (
     <ul style={{ ...NOTE_LIST, margin: 0, display: 'inline-block' }}>
       {items.map((item, i) => (
@@ -210,7 +219,8 @@ export function GrammarTable({ exercise, exerciseId, bare = false, rowAudioOffse
     tableSubtitle,
     columns = [],
     rows = [],
-    notes = [],
+    notes: spokenNotes = [],
+    displayNotes,
     ttsNotes = [],
     boldColumns = [],
     widePronouns = false,
@@ -222,13 +232,14 @@ export function GrammarTable({ exercise, exerciseId, bare = false, rowAudioOffse
     notesNoAudio = false,
     headerAudio,
   } = exercise;
+  const notes = displayNotes ?? spokenNotes;
 
   const [revealedRows, setRevealedRows] = useState<Set<number>>(new Set());
   const [revealedNotes, setRevealedNotes] = useState<Set<number>>(new Set());
   const [headerRevealed, setHeaderRevealed] = useState(false);
   const [leadRevealed, setLeadRevealed] = useState(false);
   const translatedSubtitle = useTranslate(tableSubtitle ?? '');
-  const translatedIntro = useTranslate(introText ?? '');
+  const translatedIntro = useTranslate((introText ?? '').replace(/[*][*]/g, ''));
 
   /** Size of the run of identical `pronoun` values starting at `idx` (1 when merging is off). */
   const runSize = (idx: number) => {
@@ -306,7 +317,7 @@ export function GrammarTable({ exercise, exerciseId, bare = false, rowAudioOffse
           <AudioIcon className="w-3.5 h-3.5 inline-block ml-1.5 align-middle" />
         )}
       </p>
-      {lang !== 'bg' && translatedIntro !== introText && (
+      {lang !== 'bg' && translatedIntro !== introText?.replace(/[*][*]/g, '') && (
         <p className="text-xs mt-2 italic text-[#0072BC]" style={{ margin: '0.5rem 0 0' }}>
           {translatedIntro}
         </p>
@@ -348,7 +359,7 @@ export function GrammarTable({ exercise, exerciseId, bare = false, rowAudioOffse
     idx === undefined ? undefined : () => playRowAudio(idx);
 
   const playNote = (idx: number, note: string) => {
-    if (notesNoAudio) {
+    if (notesNoAudio || displayNotes) {
       toggle(setRevealedNotes, idx);
       return;
     }
@@ -431,10 +442,10 @@ export function GrammarTable({ exercise, exerciseId, bare = false, rowAudioOffse
               >
                 {row.pronoun && (
                   <div
-                    className={`flex items-center ${left ? 'justify-start' : 'justify-center'} gap-1.5 font-bold text-gray-900 text-sm md:text-base`}
+                    className={`flex items-center ${left ? 'justify-start' : 'justify-center'} gap-1.5 ${exercise.noUnderline ? 'font-normal' : 'font-bold'} text-gray-900 text-sm md:text-base`}
                     style={{ textAlign: left ? 'left' : 'center' }}
                   >
-                    <span>{renderGrammarText(row.pronoun, 'neutral')}</span>
+                    <span>{exercise.noUnderline ? renderBoldText(row.pronoun) : renderGrammarText(row.pronoun, 'neutral')}</span>
                     <AudioIcon className="w-3.5 h-3.5" />
                   </div>
                 )}
@@ -606,7 +617,7 @@ export function GrammarTable({ exercise, exerciseId, bare = false, rowAudioOffse
                       ) : (
                         <div className="flex items-center gap-1 justify-between">
                           <span>{renderGrammarText(row.pronoun, 'neutral')}</span>
-                          <AudioIcon className="w-3.5 h-3.5" />
+                          {!row.cellAudio && <AudioIcon className="w-3.5 h-3.5" />}
                         </div>
                       )}
                     </td>
@@ -618,20 +629,33 @@ export function GrammarTable({ exercise, exerciseId, bare = false, rowAudioOffse
                     const revealedInRun = Array.from({ length: cRun }, (_, k) => rIdx + k).filter(i =>
                       revealedRows.has(i),
                     ).length;
+                    const ownAudio = row.cellAudio?.[cIdx];
+                    const body = (
+                      <CellBody cell={cell} accent={exercise.stackText === 'plain' || exercise.stackText === 'plain-regular'} regular={exercise.stackText === 'plain-regular'} plainLines={exercise.plainCellLines} />
+                    );
                     return (
                     <td
                       key={cIdx}
+                      onClick={
+                        ownAudio === undefined
+                          ? undefined
+                          : e => {
+                              e.stopPropagation();
+                              playRowAudio(ownAudio);
+                              toggle(setRevealedRows, rIdx);
+                            }
+                      }
                       rowSpan={mergedCell ? cRun + (lang !== 'bg' ? revealedInRun : 0) : undefined}
                       style={mergedCell ? MERGED_CELL : undefined}
                       className={`py-2.5 px-3 md:px-5 text-sm md:text-base text-gray-800 border-r border-gray-200 border-b border-b-gray-100 last:border-r-0 ${boldColumns.includes(cIdx) ? 'font-bold text-[#2d5a1b]' : 'font-medium'}`}
                     >
-                      {mergePronouns && cIdx === row.cells.length - 1 ? (
+                      {ownAudio !== undefined || (mergePronouns && cIdx === row.cells.length - 1) ? (
                         <div className="flex items-center justify-center gap-1.5">
-                          <CellBody cell={cell} accent={exercise.stackText === 'plain' || exercise.stackText === 'plain-regular'} regular={exercise.stackText === 'plain-regular'} />
+                          <span>{body}</span>
                           <AudioIcon className="w-3.5 h-3.5" />
                         </div>
                       ) : (
-                        <CellBody cell={cell} accent={exercise.stackText === 'plain' || exercise.stackText === 'plain-regular'} regular={exercise.stackText === 'plain-regular'} />
+                        body
                       )}
                       {mergedCell && lang !== 'bg' && revealedInRun > 0 && (
                         <InlineTranslation
@@ -683,8 +707,8 @@ export function GrammarTable({ exercise, exerciseId, bare = false, rowAudioOffse
               className={`border-2 border-[#7ab356] rounded-lg px-5 py-3 bg-[#f4faee] ${exercise.leftNotes ? 'text-left' : 'text-center'} cursor-pointer hover:bg-[#edf5e4] transition-colors`}
             >
               <div className={`flex items-center gap-2 ${exercise.leftNotes ? 'justify-start' : 'justify-center'}`}>
-                <NoteBody note={note} accent={exercise.stackText === 'plain' || exercise.stackText === 'plain-regular'} />
-                {!notesNoAudio && <AudioIcon className="w-3.5 h-3.5" />}
+                <NoteBody note={note} accent={exercise.accentNotes || exercise.stackText === 'plain' || exercise.stackText === 'plain-regular'} />
+                {!notesNoAudio && !displayNotes && <AudioIcon className="w-3.5 h-3.5" />}
               </div>
               <InlineTranslation
                 text={note.replace(/^- /gm, '')}

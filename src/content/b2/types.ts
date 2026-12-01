@@ -201,6 +201,11 @@ export interface B2GrammarTableExercise extends B2BaseExercise {
      * these rows AFTER the visible rows so the MP3 paths of the visible rows stay stable.
      */
     hidden?: boolean;
+    /**
+     * Per-cell audio: one entry per cell = index (in `rows`) of the row whose MP3 that cell plays
+     * (e.g. positive and negative form side by side, each with its own clip).
+     */
+    cellAudio?: number[];
   }[];
   /**
    * Make headings clickable with audio. Every value is the index (in `rows`) of a `hidden` row
@@ -226,6 +231,8 @@ export interface B2GrammarTableExercise extends B2BaseExercise {
    */
   titleRowAudio?: boolean;
   notes?: string[];
+  /** Green note boxes that are never spoken — the TTS generator does not collect them (use instead of `notes`). */
+  displayNotes?: string[];
   ttsNotes?: string[];
   ttsNoteModels?: ('flash' | 'pro')[];
   /** When true, the green note boxes are display-only: no audio icon, no playback. */
@@ -244,6 +251,12 @@ export interface B2GrammarTableExercise extends B2BaseExercise {
    */
   /** `'plain-regular'` — като `'plain'`, но акцентите `**…**` са зелени и НЕудебелени. */
   stackText?: 'plain' | 'plain-regular';
+  /** `layout: 'stacked'` only: nothing is underlined; the heading is regular text with `**…**` bold. */
+  noUnderline?: boolean;
+  /** Table layout: a cell with `\n` renders as plain centred lines (default: bulleted list). */
+  plainCellLines?: boolean;
+  /** Notes: `**…**` = bold green, `__…__` = bold black. */
+  accentNotes?: boolean;
   /** `layout: 'stacked'` only: heading and lines are left-aligned (default: centred). */
   alignLeft?: boolean;
 }
