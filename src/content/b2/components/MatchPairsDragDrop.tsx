@@ -49,6 +49,9 @@ interface SavedState {
   isSubmitted?: boolean;
 }
 
+/** A left text with a blank („_______“) gets its drop field inline, at the blank (single-column mode). */
+const hasInlineBlank = (left: string) => /_{3,}/.test(left);
+
 /** Slot key: the pair id for the first column, `<pairId>__b` for the second. */
 const slotKey = (pairId: string, col: Col) => (col === 'a' ? pairId : `${pairId}__b`);
 const colOfSlot = (key: string): Col => (key.endsWith('__b') ? 'b' : 'a');
@@ -293,7 +296,10 @@ export function MatchPairsDragDrop({ exercise, onComplete }: Props) {
       const pairId = pair.id || `pair-${index}`;
       for (const col of cols) {
         const key = slotKey(pairId, col);
-        const isCorrect = placements[key] === correctOf(pair, col);
+        const placed = placements[key];
+        const isCorrect =
+          placed === correctOf(pair, col) ||
+          (col === 'a' && !!placed && !!pair.acceptedRights?.includes(placed));
         newValidation[key] = isCorrect;
         total++;
         if (isCorrect) correctCount++;
@@ -355,7 +361,40 @@ export function MatchPairsDragDrop({ exercise, onComplete }: Props) {
       }}
     >
       <div className="bg-white rounded-xl p-6 md:p-8 shadow-md">
-        {twoColumns ? (
+        {exercise.passageImageUrl && (
+          <div className="mb-4 flex justify-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={exercise.passageImageUrl}
+              alt=""
+              className="w-full max-w-md h-auto rounded-xl border border-gray-100 shadow-sm"
+            />
+          </div>
+        )}
+        {exercise.passage && exercise.passage.length > 0 && (
+          <div className="mb-6 space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-4 text-base leading-relaxed text-gray-800">
+            {(() => {
+              let blankNo = 0;
+              return exercise.passage.map((paragraph, i) => (
+                <div key={i}>
+                  {exercise.inlinePassage
+                    ? paragraph.split(/(_{3,})/).map((part, j) => {
+                        if (!/_{3,}/.test(part)) return part;
+                        const k = blankNo++;
+                        const pair = exercise.pairs[k];
+                        return pair ? (
+                          <span key={j} className="inline-block align-middle w-40 md:w-52 mx-1 my-1">
+                            {renderSlot(pair.id || `pair-${k}`, 'a')}
+                          </span>
+                        ) : null;
+                      })
+                    : paragraph}
+                </div>
+              ));
+            })()}
+          </div>
+        )}
+        {exercise.inlinePassage ? null : twoColumns ? (
           <div className="space-y-4">
             {exercise.pairs.map((pair, index) => {
               const pairId = pair.id || `pair-${index}`;
@@ -388,6 +427,34 @@ export function MatchPairsDragDrop({ exercise, onComplete }: Props) {
               );
             })}
           </div>
+        ) : exercise.pairs.some(p => p.leftImageUrl) ? (
+          // Picture mode (as in the textbook): small pictures in two columns, the drop field right UNDER each picture.
+          // Pictures are shown at most at their natural size and never zoom.
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-6 max-w-3xl mx-auto">
+            {exercise.pairs.map((pair, index) => {
+              const pairId = pair.id || `pair-${index}`;
+              return (
+                <div key={pairId} className="flex flex-col items-center gap-2 min-w-0">
+                  <div className="flex items-start gap-2">
+                    {showOrdinal && (
+                      <span className="text-base font-semibold text-gray-700 pt-1">{index + 1}.</span>
+                    )}
+                    {pair.leftImageUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={pair.leftImageUrl}
+                        alt={pair.left}
+                        draggable={false}
+                        style={{ width: 'auto', maxWidth: 180, maxHeight: 130, height: 'auto' }}
+                        className="object-contain rounded-lg border border-gray-100 bg-white"
+                      />
+                    )}
+                  </div>
+                  <div className="w-full">{renderSlot(pairId, 'a')}</div>
+                </div>
+              );
+            })}
+          </div>
         ) : (
           <div className="space-y-3">
             {exercise.pairs.map((pair, index) => {
@@ -400,17 +467,30 @@ export function MatchPairsDragDrop({ exercise, onComplete }: Props) {
                     </div>
                   )}
 
-                  <div
-                    className={`flex-shrink-0 ${
-                      showOrdinal ? 'w-28 md:w-40 lg:w-48' : 'w-16 md:w-20 lg:w-24'
-                    }`}
-                  >
-                    <span className="text-sm md:text-base font-medium text-gray-800 leading-snug">
-                      {pair.left}
-                    </span>
-                  </div>
+                  {hasInlineBlank(pair.left) ? (
+                    // The drop field sits exactly where the blank „_______“ is in the sentence.
+                    <div className="flex-1 min-w-0 text-base md:text-lg leading-loose text-gray-800">
+                      {pair.left.split(/_{3,}/)[0]}
+                      <span className="inline-block align-middle w-44 md:w-56 mx-1">
+                        {renderSlot(pairId, 'a')}
+                      </span>
+                      {pair.left.split(/_{3,}/).slice(1).join('')}
+                    </div>
+                  ) : (
+                    <div
+                      className={`flex-shrink-0 ${
+                        showOrdinal ? 'w-28 md:w-40 lg:w-48' : 'w-16 md:w-20 lg:w-24'
+                      }`}
+                    >
+                      <span className="text-sm md:text-base font-medium text-gray-800 leading-snug">
+                        {pair.left}
+                      </span>
+                    </div>
+                  )}
 
-                  <div className="flex-1 min-w-0">{renderSlot(pairId, 'a')}</div>
+                  {!hasInlineBlank(pair.left) && (
+                    <div className="flex-1 min-w-0">{renderSlot(pairId, 'a')}</div>
+                  )}
                 </div>
               );
             })}

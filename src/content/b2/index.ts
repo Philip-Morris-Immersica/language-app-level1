@@ -29,6 +29,13 @@ export const B2_LESSON_LOADERS: Record<
   'b2-lesson-01': () => import('./lessons/b2-lesson-01'),
   'b2-lesson-02': () => import('./lessons/b2-lesson-02'),
   'b2-lesson-03': () => import('./lessons/b2-lesson-03'),
+  'b2-lesson-04': () => import('./lessons/b2-lesson-04'),
+  'b2-lesson-05': () => import('./lessons/b2-lesson-05'),
+  'b2-lesson-06': () => import('./lessons/b2-lesson-06'),
+  'b2-lesson-07': () => import('./lessons/b2-lesson-07'),
+  'b2-lesson-08': () => import('./lessons/b2-lesson-08'),
+  'b2-lesson-09': () => import('./lessons/b2-lesson-09'),
+  'b2-lesson-10': () => import('./lessons/b2-lesson-10'),
   // ...
 };
 
@@ -77,4 +84,11 @@ export const B2_LESSON_EXERCISE_COUNTS: Record<string, number> = {
   'b2-lesson-01': 24,
   'b2-lesson-02': 16,
   'b2-lesson-03': 21,
+  'b2-lesson-04': 21,
+  'b2-lesson-05': 18,
+  'b2-lesson-06': 24,
+  'b2-lesson-07': 10,
+  'b2-lesson-08': 14,
+  'b2-lesson-09': 20,
+  'b2-lesson-10': 19,
 };

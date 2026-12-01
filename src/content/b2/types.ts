@@ -30,12 +30,20 @@ interface B2SelectWordsInlineBase extends B2BaseExercise {
    * (multi-answer question). Default `inline`: words are clicked inside running text.
    */
   presentation?: 'inline' | 'checklist';
+  /** Green „Модел:“ box above the blocks; one entry per line, `**…**` = the model answer. */
+  model?: string[];
+  /** Plain context sentence before the interactive blocks (not clickable, no framed box). */
+  prefaceText?: string;
   /** Optional photo above the text (inline mode), shown at its natural aspect ratio. */
   image?: { imageUrl: string; alt?: string };
   blocks: {
     id: string;
     /** Optional heading above this text block. */
     heading?: string;
+    /** When true, the block is plain text without the grey framed box. */
+    plain?: boolean;
+    /** Optional photo at the top of this block (inside the box), natural aspect ratio. */
+    image?: { imageUrl: string; alt?: string };
     tokens: B2SelectableToken[];
   }[];
 }
@@ -47,6 +55,19 @@ interface B2SelectWordsInlineBase extends B2BaseExercise {
 export type B2SelectWordsInlineExercise =
   | (B2SelectWordsInlineBase & { mode: 'scored'; points: number })
   | (B2SelectWordsInlineBase & { mode: 'free'; points?: 0 });
+
+/**
+ * b2-info-list — silent informative block (heading + paragraphs and/or bullet list), no audio,
+ * no points. Needed because shared `reading_text` always shows the listen button / speaker icons.
+ */
+export interface B2InfoListExercise extends B2BaseExercise {
+  type: 'b2-info-list';
+  title: string;
+  heading?: string;
+  paragraphs?: string[];
+  items?: string[];
+  points?: 0;
+}
 
 export interface B2OpinionChoiceExercise extends B2BaseExercise {
   type: 'b2-opinion-choice';
@@ -76,10 +97,23 @@ export interface B2OpinionChoiceExercise extends B2BaseExercise {
 export interface B2MatchPairsDragDropExercise extends B2BaseExercise {
   type: 'b2-match-pairs-dragdrop';
   title: string;
+  /** Optional full text shown above the pairs (e.g. a gap-fill passage with numbered blanks). */
+  passage?: string[];
+  /** Blanks („_______“) of `passage` become the drop fields themselves, in order = `pairs` order; the pair list is hidden. */
+  inlinePassage?: boolean;
+  /** Picture shown above the passage (plain, no zoom). */
+  passageImageUrl?: string;
   pairs: {
     id: string;
     left: string;
+    /**
+     * Picture instead of the `left` text (single-column mode): the learner sees the image
+     * (click = zoom) and drags the matching word under/next to it. `left` may then be `''`.
+     */
+    leftImageUrl?: string;
     correctRight: string;
+    /** Other tiles that are also accepted in the first field (several valid combinations). */
+    acceptedRights?: string[];
     /** Second target of the row (mix & match mode). */
     correctRight2?: string;
   }[];
@@ -139,6 +173,8 @@ export interface B2GrammarTableExercise extends B2BaseExercise {
   centerPronouns?: boolean;
   /** Keep every first-column word on ONE line, left-aligned (no wrapped/centred multi-word entries like „близо до“). */
   leftPronouns?: boolean;
+  /** Left-align the text of the note boxes (default: centred; list notes are always left-aligned). */
+  leftNotes?: boolean;
   /** Index (in the main `rows`) of the hidden row that holds the audio of `thenTable.rows[0]`; the next ones follow in order. */
   thenTableAudio?: number;
   tableTitle?: string;
@@ -165,6 +201,11 @@ export interface B2GrammarTableExercise extends B2BaseExercise {
      * these rows AFTER the visible rows so the MP3 paths of the visible rows stay stable.
      */
     hidden?: boolean;
+    /**
+     * Per-cell audio: one entry per cell = index (in `rows`) of the row whose MP3 that cell plays
+     * (e.g. positive and negative form side by side, each with its own clip).
+     */
+    cellAudio?: number[];
   }[];
   /**
    * Make headings clickable with audio. Every value is the index (in `rows`) of a `hidden` row
@@ -190,6 +231,8 @@ export interface B2GrammarTableExercise extends B2BaseExercise {
    */
   titleRowAudio?: boolean;
   notes?: string[];
+  /** Green note boxes that are never spoken — the TTS generator does not collect them (use instead of `notes`). */
+  displayNotes?: string[];
   ttsNotes?: string[];
   ttsNoteModels?: ('flash' | 'pro')[];
   /** When true, the green note boxes are display-only: no audio icon, no playback. */
@@ -202,6 +245,20 @@ export interface B2GrammarTableExercise extends B2BaseExercise {
    * `**text**` renders as a dark bold line). Default `'table'`.
    */
   layout?: 'table' | 'stacked';
+  /**
+   * `layout: 'stacked'` only: `'plain'` — основният текст е черен и неудебелен, акцентите `**…**` са зелени
+   * и удебелени (без подчертаване), `__…__` вътре в ред = черно удебелено (като в учебника).
+   */
+  /** `'plain-regular'` — като `'plain'`, но акцентите `**…**` са зелени и НЕудебелени. */
+  stackText?: 'plain' | 'plain-regular';
+  /** `layout: 'stacked'` only: nothing is underlined; the heading is regular text with `**…**` bold. */
+  noUnderline?: boolean;
+  /** Table layout: a cell with `\n` renders as plain centred lines (default: bulleted list). */
+  plainCellLines?: boolean;
+  /** Notes: `**…**` = bold green, `__…__` = bold black. */
+  accentNotes?: boolean;
+  /** `layout: 'stacked'` only: heading and lines are left-aligned (default: centred). */
+  alignLeft?: boolean;
 }
 
 /**
@@ -216,6 +273,8 @@ export interface B2DragToColumnsExercise extends B2BaseExercise {
   /** One point per item. */
   points: number;
   imageUrl?: string;
+  /** Green „Модел:“ box above the cards; one entry per line, `**…**` = the model answer. */
+  model?: string[];
   items: string[];
   columns: {
     id: string;
@@ -224,7 +283,32 @@ export interface B2DragToColumnsExercise extends B2BaseExercise {
   }[];
 }
 
+/** B2-only options on the shared `workbook_fill_blank`, read by `B2WorkbookFillBlank`. */
+export interface B2WorkbookFillBlankExtras {
+  /**
+   * Every `isExample` row (blank rows and context rows) leaves the list and is shown in a green
+   * „Модел:“ box above it: the answer is bold green, `|` starts a new line. Rows are numbered without it.
+   */
+  modelBox?: boolean;
+  /** `qa-stacked`: grey row numbers instead of blue. */
+  plainNumbers?: boolean;
+}
+
+/**
+ * b2-sort-into-boxes — drag each word from the pool into one of several titled boxes (3+ groups).
+ * `boxId` is the correct box; `alternateBoxIds` lists other accepted boxes for a word.
+ */
+export interface B2SortIntoBoxesExercise extends B2BaseExercise {
+  type: 'b2-sort-into-boxes';
+  title: string;
+  /** One point per word. */
+  points: number;
+  boxes: { id: string; title: string }[];
+  items: { id: string; text: string; boxId: string; alternateBoxIds?: string[] }[];
+}
+
 export type B2Exercise =
+  | B2SortIntoBoxesExercise
   | B2DragToColumnsExercise
   | B2SelectWordsInlineExercise
   | B2OpinionChoiceExercise

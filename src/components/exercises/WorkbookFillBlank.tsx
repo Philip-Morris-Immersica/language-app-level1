@@ -44,6 +44,11 @@ function getOptionsForBlank(options: string[] | string[][] | undefined, blankIdx
   return options as string[];
 }
 
+/** Empty placeholder row; „…“ when „—“ is itself an answer (e.g. „се или —“), so the two don't look alike. */
+function placeholderLabel(opts: string[], fallback = '—'): string {
+  return opts.includes('—') ? '…' : fallback;
+}
+
 export interface WorkbookFillBlankProps {
   sentences: WorkbookSentence[];
   layout?: 'two-column' | 'qa-split' | 'qa-stacked' | 'single' | 'image-bubbles';
@@ -258,7 +263,7 @@ export function WorkbookFillBlank({
                     }
                   `}
                 >
-                  <option value="">—</option>
+                  <option value="">{placeholderLabel(opts)}</option>
                   {opts.map(opt => (
                     <option key={opt} value={opt}>{opt}</option>
                   ))}
@@ -365,7 +370,7 @@ export function WorkbookFillBlank({
                 }
               `}
             >
-              <option value="">—</option>
+              <option value="">{placeholderLabel(opts)}</option>
               {opts.map(opt => <option key={opt} value={opt}>{opt}</option>)}
             </select>
           );
@@ -434,7 +439,7 @@ export function WorkbookFillBlank({
                   }
                 `}
               >
-                <option value="">— Избери —</option>
+                <option value="">{placeholderLabel(opts, '— Избери —')}</option>
                 {opts.map(opt => (
                   <option key={opt} value={opt}>{opt}</option>
                 ))}
