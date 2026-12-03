@@ -4,6 +4,7 @@ import { db } from '@/db';
 import { adminUsersTable } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import type { AdminRole } from './getCurrentAdmin';
+import { ADMIN_2FA_COOKIE, isTwoFactorVerified } from './twoFactor';
 
 export async function requireAdmin(
   req: NextRequest,
@@ -16,12 +17,20 @@ export async function requireAdmin(
   if (!payload) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const rows = await db
-    .select({ role: adminUsersTable.role })
+    .select({
+      role: adminUsersTable.role,
+      totpEnabledAt: adminUsersTable.totpEnabledAt,
+      totpResetAt: adminUsersTable.totpResetAt,
+    })
     .from(adminUsersTable)
     .where(eq(adminUsersTable.userId, payload.userId))
     .limit(1);
 
   if (!rows[0]) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
+  // Every admin role needs two-step verification on this device.
+  const verified = await isTwoFactorVerified(req.cookies.get(ADMIN_2FA_COOKIE)?.value, payload.userId, rows[0]);
+  if (!verified) return NextResponse.json({ error: 'Two-step verification required', code: '2fa_required' }, { status: 403 });
 
   const role = rows[0].role as AdminRole;
 

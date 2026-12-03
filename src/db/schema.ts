@@ -213,6 +213,13 @@ export const adminUsersTable = pgTable("admin_users", {
   role: adminRoleEnum().notNull(),
   createdBy: integer("created_by").references(() => usersTable.id),
   createdAt: timestamp("created_at").notNull().defaultNow(),
+  // Two-step verification (TOTP). Secrets are AES-GCM encrypted (cryptoKeys.ts).
+  totpSecretEnc: text("totp_secret_enc"),
+  totpPendingEnc: text("totp_pending_enc"),
+  totpEnabledAt: timestamp("totp_enabled_at"),
+  // Remembered devices verified before this moment must verify again.
+  totpResetAt: timestamp("totp_reset_at"),
+  totpLastStep: integer("totp_last_step"),
 });
 
 export const adminAuditLogTable = pgTable("admin_audit_log", {

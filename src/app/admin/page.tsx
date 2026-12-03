@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { getCurrentAdmin } from '@/lib/admin/getCurrentAdmin';
 import { db } from '@/db';
 import { chatConversationsTable, usersTable, exerciseStatesTable } from '@/db/schema';
@@ -61,6 +62,7 @@ const LEVEL_COLORS: Record<string, { bg: string; text: string; border: string; b
 
 export default async function AdminDashboard() {
   const admin = await getCurrentAdmin();
+  if (!admin) redirect('/admin-verify');
   const [stats, progress] = await Promise.all([getUsageStats(), getPlatformProgressStats()]);
 
   const usageCards = [

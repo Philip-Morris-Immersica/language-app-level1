@@ -5,13 +5,12 @@ import Link from 'next/link';
 import { Users, ArrowUp, ArrowDown } from 'lucide-react';
 import AdminSearchInput from '@/components/admin/AdminSearchInput';
 import AdminPagination from '@/components/admin/AdminPagination';
+import { userLabel } from '@/lib/admin/userIdentity';
 
 const PAGE_SIZE = 20;
 
 interface User {
   id: number;
-  name: string;
-  email: string;
   createdAt: string;
   adminRole: string | null;
   conversationCount: number;
@@ -22,7 +21,7 @@ interface User {
   costUsd30d: number;
 }
 
-type SortKey = 'name' | 'progress' | 'cost' | 'created';
+type SortKey = 'progress' | 'cost' | 'created';
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<User[]>([]);
@@ -59,7 +58,7 @@ export default function AdminUsersPage() {
       setOrder(order === 'asc' ? 'desc' : 'asc');
     } else {
       setSort(key);
-      setOrder(key === 'name' ? 'asc' : 'desc');
+      setOrder('desc');
     }
     setPage(1);
   };
@@ -110,7 +109,7 @@ export default function AdminUsersPage() {
           <AdminSearchInput
             value={search}
             onChange={(v) => { setSearch(v); setPage(1); }}
-            placeholder="Search by name or email…"
+            placeholder="Search by user ID…"
           />
           <span className="text-sm text-gray-400 flex items-center gap-1">
             <Users className="w-4 h-4" /> {total} {search ? 'found' : 'total'} · {users.length} shown
@@ -125,7 +124,7 @@ export default function AdminUsersPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-100">
-                {headerCell('name', 'User')}
+                <th className="px-4 py-3 text-left font-medium text-gray-600">User</th>
                 <th className="px-4 py-3 text-left font-medium text-gray-600">Role</th>
                 {headerCell('progress', 'Current level · level %')}
                 {headerCell('cost', 'Cost / 30d')}
@@ -137,8 +136,7 @@ export default function AdminUsersPage() {
               {users.map((user) => (
                 <tr key={user.id} className="hover:bg-gray-50">
                   <td className="px-4 py-3">
-                    <p className="font-medium text-gray-800">{user.name}</p>
-                    <p className="text-xs text-gray-400">{user.email}</p>
+                    <p className="font-medium text-gray-800">{userLabel(user.id)}</p>
                   </td>
                   <td className="px-4 py-3">
                     {user.adminRole ? (

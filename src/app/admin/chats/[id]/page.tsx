@@ -3,6 +3,7 @@
 import { useEffect, useState, use } from 'react';
 import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
+import { userLabel } from '@/lib/admin/userIdentity';
 
 interface Message {
   id: number;
@@ -18,8 +19,7 @@ interface Message {
 
 interface Conversation {
   id: number;
-  userName: string;
-  userEmail: string;
+  userId: number;
   language: string;
   level: string | null;
   startedAt: string;
@@ -56,8 +56,7 @@ export default function AdminChatDetailPage({ params }: { params: Promise<{ id: 
           {conv && (
             <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
               <div className="grid grid-cols-2 gap-3 text-sm">
-                <div><span className="text-gray-400">User:</span> <span className="font-medium">{conv.userName}</span></div>
-                <div><span className="text-gray-400">Email:</span> {conv.userEmail}</div>
+                <div><span className="text-gray-400">User:</span> <span className="font-medium">{userLabel(conv.userId)}</span></div>
                 <div><span className="text-gray-400">Language:</span> <span className="uppercase font-mono">{conv.language}</span></div>
                 <div><span className="text-gray-400">Level:</span> {conv.level?.toUpperCase() ?? '—'}</div>
                 <div><span className="text-gray-400">Started:</span> {new Date(conv.startedAt).toLocaleString()}</div>

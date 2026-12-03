@@ -5,14 +5,13 @@ import Link from 'next/link';
 import { MessageSquare, Filter } from 'lucide-react';
 import AdminSearchInput from '@/components/admin/AdminSearchInput';
 import AdminPagination from '@/components/admin/AdminPagination';
+import { userLabel } from '@/lib/admin/userIdentity';
 
 const PAGE_SIZE = 20;
 
 interface Conversation {
   id: number;
   userId: number;
-  userName: string;
-  userEmail: string;
   language: string;
   level: string | null;
   startedAt: string;
@@ -63,7 +62,7 @@ export default function AdminChatsPage() {
           <AdminSearchInput
             value={search}
             onChange={(v) => { setSearch(v); setPage(1); }}
-            placeholder="Search by name or email…"
+            placeholder="Search by user ID…"
           />
           <Filter className="w-4 h-4 text-gray-400" />
           <select value={lang} onChange={(e) => { setLang(e.target.value); setPage(1); }}
@@ -96,8 +95,7 @@ export default function AdminChatsPage() {
               {conversations.map((conv) => (
                 <tr key={conv.id} className="hover:bg-gray-50">
                   <td className="px-4 py-3">
-                    <p className="font-medium text-gray-800">{conv.userName}</p>
-                    <p className="text-xs text-gray-400">{conv.userEmail}</p>
+                    <p className="font-medium text-gray-800">{userLabel(conv.userId)}</p>
                   </td>
                   <td className="px-4 py-3">
                     <span className="inline-flex items-center gap-1">

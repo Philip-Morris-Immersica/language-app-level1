@@ -8,6 +8,7 @@ interface Admin {
   userId: number;
   role: string;
   createdAt: string;
+  totpEnabledAt: string | null;
   name: string;
   email: string;
 }
@@ -94,6 +95,17 @@ export default function AdminAdminsPage() {
     loadAdmins();
   };
 
+  // E.g. a lost phone: the admin sets up two-step verification again at the next login.
+  const resetTwoFactor = async (userId: number) => {
+    if (!confirm('Reset two-step verification for this admin?')) return;
+    await fetch('/api/admin/2fa/reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId }),
+    });
+    loadAdmins();
+  };
+
   return (
     <div className="max-w-2xl">
       <div className="flex items-center gap-2 mb-6">
@@ -169,6 +181,7 @@ export default function AdminAdminsPage() {
                 <th className="px-4 py-3 text-left font-medium text-gray-600">User</th>
                 <th className="px-4 py-3 text-left font-medium text-gray-600">Role</th>
                 <th className="px-4 py-3 text-left font-medium text-gray-600">Since</th>
+                <th className="px-4 py-3 text-left font-medium text-gray-600">2FA</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
@@ -187,6 +200,20 @@ export default function AdminAdminsPage() {
                     }`}>{admin.role}</span>
                   </td>
                   <td className="px-4 py-3 text-gray-500 text-xs">{new Date(admin.createdAt).toLocaleDateString()}</td>
+                  <td className="px-4 py-3 text-xs">
+                    {admin.totpEnabledAt ? (
+                      <span className="flex items-center gap-2">
+                        <span className="text-green-700">On</span>
+                        {isIt && (
+                          <button onClick={() => resetTwoFactor(admin.userId)} className="text-gray-400 hover:text-[#0072BC] underline">
+                            Reset
+                          </button>
+                        )}
+                      </span>
+                    ) : (
+                      <span className="text-gray-400">Not set up</span>
+                    )}
+                  </td>
                   <td className="px-4 py-3">
                     {isIt && (
                       <button onClick={() => removeAdmin(admin.userId)}
@@ -197,7 +224,7 @@ export default function AdminAdminsPage() {
                   </td>
                 </tr>
               ))}
-              {admins.length === 0 && <tr><td colSpan={4} className="px-4 py-8 text-center text-gray-400">No admins configured.</td></tr>}
+              {admins.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center text-gray-400">No admins configured.</td></tr>}
             </tbody>
           </table>
         </div>

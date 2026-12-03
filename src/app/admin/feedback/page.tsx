@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { MessageSquare, Sparkles, Loader2, CheckCircle2, Circle } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import { userLabel } from '@/lib/admin/userIdentity';
 
 interface FeedbackRow {
   id: number;
@@ -12,8 +13,7 @@ interface FeedbackRow {
   language: string;
   reviewed: boolean;
   createdAt: string;
-  userName: string | null;
-  userEmail: string | null;
+  userId: number | null;
 }
 
 type ReviewedFilter = 'all' | 'true' | 'false';
@@ -159,7 +159,7 @@ export default function AdminFeedbackPage() {
                   {r.language}
                 </span>
                 <span className="text-xs text-gray-500">
-                  {r.userName ?? 'Anonymous'} {r.userEmail ? `(${r.userEmail})` : ''}
+                  {r.userId != null ? userLabel(r.userId) : 'Anonymous'}
                 </span>
                 {r.conversationId && (
                   <Link href={`/admin/chats/${r.conversationId}`} className="inline-flex items-center gap-1 text-xs text-[#0072BC] hover:underline">

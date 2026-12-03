@@ -87,9 +87,9 @@ function addActiveUsersSheet(wb: ExcelJS.Workbook, data: ReportData) {
   const rows = data.sections.activeUsers;
   if (!rows) return;
   const sheet = wb.addWorksheet('Active users');
+  // Users are identified by ID only — no name/email in exports.
   sheet.addRow([
-    'Name',
-    'Email',
+    'User ID',
     'Joined',
     'Current level',
     'Level progress %',
@@ -103,8 +103,7 @@ function addActiveUsersSheet(wb: ExcelJS.Workbook, data: ReportData) {
   applyHeader(sheet.lastRow!);
   for (const r of rows) {
     sheet.addRow([
-      r.name,
-      r.email,
+      r.userId,
       r.joinedAt ? fmtDate(r.joinedAt) : '',
       r.highestLevel ? r.highestLevel.toUpperCase() : '',
       r.highestLevelPct,
@@ -124,8 +123,7 @@ function addPerLessonSheet(wb: ExcelJS.Workbook, data: ReportData) {
   if (!rows) return;
   const sheet = wb.addWorksheet('Per-lesson progress');
   sheet.addRow([
-    'User',
-    'Email',
+    'User ID',
     'Level',
     'Lesson',
     'Attempted',
@@ -136,13 +134,12 @@ function addPerLessonSheet(wb: ExcelJS.Workbook, data: ReportData) {
   applyHeader(sheet.lastRow!);
   for (const u of rows) {
     if (u.perLesson.length === 0) {
-      sheet.addRow([u.name, u.email, '', '(no lesson activity)', 0, 0, 0, '']);
+      sheet.addRow([u.userId, '', '(no lesson activity)', 0, 0, 0, '']);
       continue;
     }
     for (const l of u.perLesson) {
       sheet.addRow([
-        u.name,
-        u.email,
+        u.userId,
         String(l.level).toUpperCase(),
         l.lessonId,
         l.attemptedCount,
@@ -261,8 +258,7 @@ function addChatTranscriptsSheet(wb: ExcelJS.Workbook, data: ReportData) {
   const overview = wb.addWorksheet('Chat transcripts (overview)');
   overview.addRow([
     'Conversation #',
-    'User',
-    'Email',
+    'User ID',
     'Language',
     'Level',
     'Started',
@@ -274,8 +270,7 @@ function addChatTranscriptsSheet(wb: ExcelJS.Workbook, data: ReportData) {
   for (const t of transcripts) {
     overview.addRow([
       t.conversationId,
-      t.userName,
-      t.userEmail,
+      t.userId,
       t.language,
       t.level ? t.level.toUpperCase() : '',
       fmtDate(t.startedAt),
@@ -287,13 +282,13 @@ function addChatTranscriptsSheet(wb: ExcelJS.Workbook, data: ReportData) {
   autoFitColumns(overview);
 
   const messages = wb.addWorksheet('Chat transcripts (messages)');
-  messages.addRow(['Conversation #', 'User', 'Time', 'Role', 'Tokens in', 'Tokens out', 'Content']);
+  messages.addRow(['Conversation #', 'User ID', 'Time', 'Role', 'Tokens in', 'Tokens out', 'Content']);
   applyHeader(messages.lastRow!);
   for (const t of transcripts) {
     for (const m of t.messages) {
       messages.addRow([
         t.conversationId,
-        t.userName,
+        t.userId,
         m.createdAt ? new Date(m.createdAt).toISOString() : '',
         m.role,
         m.tokensIn ?? '',

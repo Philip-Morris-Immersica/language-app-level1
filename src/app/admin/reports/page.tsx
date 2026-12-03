@@ -6,6 +6,7 @@ import {
   FileText, BarChart2, Loader2, Users, GraduationCap,
   MessageSquare, ChevronDown, ChevronRight, Sparkles, FileSpreadsheet,
 } from 'lucide-react';
+import { userLabel } from '@/lib/admin/userIdentity';
 
 // ── Types (mirror src/lib/admin/reportData.ts) ───────────────────────────────
 
@@ -34,8 +35,6 @@ interface ActiveUserLessonProgress {
 
 interface ActiveUserRow {
   userId: number;
-  name: string;
-  email: string;
   exercisesInPeriod: number;
   chatMessagesInPeriod: number;
   chatCostUsd: number;
@@ -100,8 +99,6 @@ interface ChatTranscriptMessage {
 interface ChatTranscriptRow {
   conversationId: number;
   userId: number;
-  userName: string;
-  userEmail: string;
   language: string;
   level: string | null;
   startedAt: string;
@@ -498,8 +495,7 @@ function ActiveUserRowView({ user }: { user: ActiveUserRow }) {
           ) : null}
         </td>
         <td className="py-2">
-          <p className="text-xs font-medium text-gray-800 truncate max-w-[180px]" title={user.name}>{user.name}</p>
-          <p className="text-[10px] text-gray-400 truncate max-w-[180px]" title={user.email}>{user.email}</p>
+          <p className="text-xs font-medium text-gray-800 truncate max-w-[180px]">{userLabel(user.userId)}</p>
         </td>
         <td className="py-2">
           {lvl && colors ? (
@@ -749,7 +745,7 @@ function TranscriptRow({ conv }: { conv: ChatTranscriptRow }) {
       >
         {open ? <ChevronDown className="w-4 h-4 text-gray-400" /> : <ChevronRight className="w-4 h-4 text-gray-400" />}
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-medium text-gray-800 truncate">{conv.userName}</p>
+          <p className="text-xs font-medium text-gray-800 truncate">{userLabel(conv.userId)}</p>
           <p className="text-[10px] text-gray-400 truncate">
             {new Date(conv.startedAt).toLocaleDateString()} · {conv.language.toUpperCase()}
             {conv.level && ` / ${conv.level.toUpperCase()}`}

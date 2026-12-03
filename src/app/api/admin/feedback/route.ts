@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin, isNextResponse } from '@/lib/admin/requireRole';
 import { auditLog } from '@/lib/admin/audit';
 import { db } from '@/db';
-import { chatFeedbackTable, usersTable } from '@/db/schema';
+import { chatFeedbackTable } from '@/db/schema';
 import { eq, desc, and, gte, lte } from 'drizzle-orm';
 
 export async function GET(req: NextRequest) {
@@ -34,11 +34,9 @@ export async function GET(req: NextRequest) {
       language: chatFeedbackTable.language,
       reviewed: chatFeedbackTable.reviewed,
       createdAt: chatFeedbackTable.createdAt,
-      userName: usersTable.name,
-      userEmail: usersTable.email,
+      userId: chatFeedbackTable.userId,
     })
     .from(chatFeedbackTable)
-    .leftJoin(usersTable, eq(chatFeedbackTable.userId, usersTable.id))
     .where(conditions.length > 0 ? and(...conditions) : undefined)
     .orderBy(desc(chatFeedbackTable.createdAt))
     .limit(limit)

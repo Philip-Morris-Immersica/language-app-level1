@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin, isNextResponse } from '@/lib/admin/requireRole';
 import { auditLog } from '@/lib/admin/audit';
 import { db } from '@/db';
-import { chatConversationsTable, chatMessagesTable, usersTable } from '@/db/schema';
+import { chatConversationsTable, chatMessagesTable } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -20,11 +20,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       level: chatConversationsTable.level,
       startedAt: chatConversationsTable.startedAt,
       lastMessageAt: chatConversationsTable.lastMessageAt,
-      userName: usersTable.name,
-      userEmail: usersTable.email,
     })
     .from(chatConversationsTable)
-    .leftJoin(usersTable, eq(chatConversationsTable.userId, usersTable.id))
     .where(eq(chatConversationsTable.id, convId))
     .limit(1);
 

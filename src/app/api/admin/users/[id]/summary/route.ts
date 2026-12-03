@@ -13,7 +13,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const { id } = await params;
   const userId = parseInt(id);
 
-  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
+  // Existence check only — never load name/email (admins see user IDs only).
+  const [user] = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.id, userId)).limit(1);
   if (!user) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
   const conversations = await db

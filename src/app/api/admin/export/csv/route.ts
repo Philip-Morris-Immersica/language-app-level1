@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin, isNextResponse } from '@/lib/admin/requireRole';
 import { db } from '@/db';
-import { chatConversationsTable, chatMessagesTable, usersTable } from '@/db/schema';
-import { eq, gte, lte, and, desc } from 'drizzle-orm';
+import { chatConversationsTable, chatMessagesTable } from '@/db/schema';
+import { gte, lte, and, desc } from 'drizzle-orm';
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req, 'admin');
@@ -16,14 +16,12 @@ export async function GET(req: NextRequest) {
     .select({
       convId: chatConversationsTable.id,
       userId: chatConversationsTable.userId,
-      userName: usersTable.name,
       language: chatConversationsTable.language,
       level: chatConversationsTable.level,
       startedAt: chatConversationsTable.startedAt,
       lastMessageAt: chatConversationsTable.lastMessageAt,
     })
     .from(chatConversationsTable)
-    .leftJoin(usersTable, eq(chatConversationsTable.userId, usersTable.id))
     .where(and(
       gte(chatConversationsTable.startedAt, from),
       lte(chatConversationsTable.startedAt, to),
@@ -31,11 +29,11 @@ export async function GET(req: NextRequest) {
     .orderBy(desc(chatConversationsTable.startedAt));
 
   const lines: string[] = [
-    'conversation_id,user_id,user_name,language,level,started_at,last_message_at',
+    // Users are identified by ID only — no name/email in exports.
+    'conversation_id,user_id,language,level,started_at,last_message_at',
     ...conversations.map((c) => [
       c.convId,
       c.userId,
-      `"${(c.userName ?? '').replace(/"/g, '""')}"`,
       c.language,
       c.level ?? '',
       c.startedAt?.toISOString() ?? '',

@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin, isNextResponse } from '@/lib/admin/requireRole';
 import { auditLog } from '@/lib/admin/audit';
 import { db } from '@/db';
-import { chatConversationsTable, usersTable, chatMessagesTable } from '@/db/schema';
-import { eq, desc, sql, and, gte, lte, or, ilike } from 'drizzle-orm';
+import { chatConversationsTable, chatMessagesTable } from '@/db/schema';
+import { eq, desc, sql, and, gte, lte } from 'drizzle-orm';
+import { parseUserIdSearch } from '@/lib/admin/userIdentity';
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req, 'admin');
@@ -29,15 +30,15 @@ export async function GET(req: NextRequest) {
 
   const searchTerm = (search ?? '').trim().slice(0, 100);
   if (searchTerm) {
-    const pattern = `%${searchTerm.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-    conditions.push(or(ilike(usersTable.name, pattern), ilike(usersTable.email, pattern))!);
+    // Search by user ID only ("123" or "#123"); anything else matches nothing.
+    const searchId = parseUserIdSearch(searchTerm);
+    conditions.push(searchId === null ? sql`false` : eq(chatConversationsTable.userId, searchId));
   }
   const where = conditions.length > 0 ? and(...conditions) : undefined;
 
   const [{ count: totalCount }] = await db
     .select({ count: sql<number>`COUNT(*)` })
     .from(chatConversationsTable)
-    .leftJoin(usersTable, eq(chatConversationsTable.userId, usersTable.id))
     .where(where);
   const total = Number(totalCount);
 
@@ -51,12 +52,9 @@ export async function GET(req: NextRequest) {
       lastMessageAt: chatConversationsTable.lastMessageAt,
       totalTokensIn: chatConversationsTable.totalTokensIn,
       totalTokensOut: chatConversationsTable.totalTokensOut,
-      userName: usersTable.name,
-      userEmail: usersTable.email,
       messageCount: sql<number>`(SELECT COUNT(*) FROM chat_messages WHERE conversation_id = ${chatConversationsTable.id})`,
     })
     .from(chatConversationsTable)
-    .leftJoin(usersTable, eq(chatConversationsTable.userId, usersTable.id))
     .where(where)
     .orderBy(desc(chatConversationsTable.lastMessageAt))
     .limit(limit)

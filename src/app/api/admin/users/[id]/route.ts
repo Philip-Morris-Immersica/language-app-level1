@@ -14,8 +14,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const [user] = await db
     .select({
       id: usersTable.id,
-      name: usersTable.name,
-      email: usersTable.email,
       createdAt: usersTable.createdAt,
       adminRole: adminUsersTable.role,
     })

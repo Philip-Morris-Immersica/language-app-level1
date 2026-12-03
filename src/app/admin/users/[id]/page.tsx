@@ -3,11 +3,10 @@
 import { useEffect, useState, use } from 'react';
 import Link from 'next/link';
 import { MessageSquare, Sparkles, GraduationCap, DollarSign, ClipboardCheck } from 'lucide-react';
+import { userLabel } from '@/lib/admin/userIdentity';
 
 interface User {
   id: number;
-  name: string;
-  email: string;
   createdAt: string;
   adminRole: string | null;
 }
@@ -155,8 +154,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
             <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-4">
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <h2 className="text-lg font-bold text-gray-900">{user.name}</h2>
-                  <p className="text-sm text-gray-500">{user.email}</p>
+                  <h2 className="text-lg font-bold text-gray-900">{userLabel(user.id)}</h2>
                 </div>
                 {user.adminRole && (
                   <span className="bg-[#FCE2DE] text-[#683229] px-2 py-0.5 rounded text-xs font-medium capitalize">{user.adminRole}</span>

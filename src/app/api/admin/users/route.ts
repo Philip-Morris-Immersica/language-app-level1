@@ -2,14 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin, isNextResponse } from '@/lib/admin/requireRole';
 import { db } from '@/db';
 import { usersTable, adminUsersTable, chatConversationsTable, chatMessagesTable } from '@/db/schema';
-import { eq, sql, desc, asc, or, ilike } from 'drizzle-orm';
+import { eq, sql, desc, asc } from 'drizzle-orm';
 import { getUserProgressSummaries } from '@/lib/admin/userProgress';
+import { parseUserIdSearch } from '@/lib/admin/userIdentity';
 
-type SortKey = 'name' | 'progress' | 'cost' | 'created';
-const SORT_KEYS: SortKey[] = ['name', 'progress', 'cost', 'created'];
-
-/** Escape LIKE wildcards so user input is matched literally. */
-const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
+// No 'name' sort: admins identify users by ID only (see lib/admin/userIdentity).
+type SortKey = 'progress' | 'cost' | 'created';
+const SORT_KEYS: SortKey[] = ['progress', 'cost', 'created'];
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req, 'admin');
@@ -23,13 +22,11 @@ export async function GET(req: NextRequest) {
   const sort: SortKey = SORT_KEYS.includes(sortParam) ? sortParam : 'created';
   const orderDir = (searchParams.get('order') ?? 'desc') === 'asc' ? 'asc' : 'desc';
 
-  // Optional search by name or email (case-insensitive, substring match).
+  // Optional search by user ID ("123" or "#123"); anything else matches nothing.
   const search = (searchParams.get('search') ?? '').trim().slice(0, 100);
+  const searchId = search ? parseUserIdSearch(search) : null;
   const searchCond = search
-    ? or(
-        ilike(usersTable.name, `%${escapeLike(search)}%`),
-        ilike(usersTable.email, `%${escapeLike(search)}%`),
-      )
+    ? (searchId === null ? sql`false` : eq(usersTable.id, searchId))
     : undefined;
 
   const thirtyDaysAgo = new Date(Date.now() - 30 * 86400_000);
@@ -39,8 +36,6 @@ export async function GET(req: NextRequest) {
   const baseQuery = db
     .select({
       id: usersTable.id,
-      name: usersTable.name,
-      email: usersTable.email,
       createdAt: usersTable.createdAt,
       adminRole: adminUsersTable.role,
       conversationCount: sql<number>`(SELECT COUNT(*) FROM chat_conversations WHERE user_id = ${usersTable.id})`,
@@ -57,28 +52,22 @@ export async function GET(req: NextRequest) {
     .leftJoin(adminUsersTable, eq(usersTable.id, adminUsersTable.userId))
     .where(searchCond);
 
-  // For sort by name/created we can do it in SQL. For sort by progress/cost
+  // For sort by created we can do it in SQL. For sort by progress/cost
   // we need the cost computed; cost we already have in SQL. Progress requires
   // post-load — we fetch a page-sized window then sort+slice in JS.
 
   let rows: Array<{
     id: number;
-    name: string;
-    email: string;
     createdAt: Date;
     adminRole: string | null;
     conversationCount: number;
     costMicro30d: number;
   }>;
 
-  // name & created sort use SQL; progress & cost are sorted in JS after we
+  // created sort uses SQL; progress & cost are sorted in JS after we
   // join with the in-memory progress map. The admin user table is small
   // enough that this is fine.
-  if (sort === 'name') {
-    rows = (await baseQuery.orderBy(
-      orderDir === 'asc' ? asc(usersTable.name) : desc(usersTable.name),
-    )) as typeof rows;
-  } else if (sort === 'created') {
+  if (sort === 'created') {
     rows = (await baseQuery.orderBy(
       orderDir === 'asc' ? asc(usersTable.createdAt) : desc(usersTable.createdAt),
     )) as typeof rows;
@@ -95,8 +84,6 @@ export async function GET(req: NextRequest) {
     const p = progresses.get(r.id);
     return {
       id: r.id,
-      name: r.name,
-      email: r.email,
       createdAt: r.createdAt,
       adminRole: r.adminRole,
       conversationCount: Number(r.conversationCount),

@@ -15,7 +15,7 @@ interface Props {
 export default function AdminSearchInput({
   value,
   onChange,
-  placeholder = 'Search by name or email…',
+  placeholder = 'Search by user ID…',
   debounceMs = 350,
 }: Props) {
   const [text, setText] = useState(value);

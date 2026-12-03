@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin, isNextResponse } from '@/lib/admin/requireRole';
 import { db } from '@/db';
-import { chatConversationsTable, chatMessagesTable, usersTable } from '@/db/schema';
+import { chatConversationsTable, chatMessagesTable } from '@/db/schema';
 import { sql, gte, lte, and, eq } from 'drizzle-orm';
 import { getCostByModel, bucketsToByModelRows } from '@/lib/admin/costEstimate';
 import { computeCostMicroUsd } from '@/lib/chat/availableModels';
@@ -101,7 +101,6 @@ export async function GET(req: NextRequest) {
     .select({
       conversationId: chatMessagesTable.conversationId,
       userId: chatConversationsTable.userId,
-      userName: usersTable.name,
       language: chatConversationsTable.language,
       level: chatConversationsTable.level,
       startedAt: chatConversationsTable.startedAt,
@@ -114,7 +113,6 @@ export async function GET(req: NextRequest) {
     })
     .from(chatMessagesTable)
     .innerJoin(chatConversationsTable, eq(chatMessagesTable.conversationId, chatConversationsTable.id))
-    .leftJoin(usersTable, eq(chatConversationsTable.userId, usersTable.id))
     .where(and(
       gte(chatMessagesTable.createdAt, from),
       lte(chatMessagesTable.createdAt, to),
@@ -122,7 +120,6 @@ export async function GET(req: NextRequest) {
     .groupBy(
       chatMessagesTable.conversationId,
       chatConversationsTable.userId,
-      usersTable.name,
       chatConversationsTable.language,
       chatConversationsTable.level,
       chatConversationsTable.startedAt,
@@ -157,7 +154,6 @@ export async function GET(req: NextRequest) {
     return {
       conversationId: r.conversationId,
       userId: r.userId,
-      userName: r.userName ?? `User #${r.userId}`,
       language: r.language,
       level: r.level,
       startedAt: r.startedAt,

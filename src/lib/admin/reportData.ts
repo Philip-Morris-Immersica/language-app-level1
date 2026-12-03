@@ -71,10 +71,9 @@ export interface ActiveUserLessonProgress {
   completed: boolean;
 }
 
+/** Users are identified by ID only — reports never include name/email. */
 export interface ActiveUserRow {
   userId: number;
-  name: string;
-  email: string;
   exercisesInPeriod: number;
   chatMessagesInPeriod: number;
   chatCostUsd: number;
@@ -148,8 +147,6 @@ export interface ChatTranscriptMessage {
 export interface ChatTranscriptRow {
   conversationId: number;
   userId: number;
-  userName: string;
-  userEmail: string;
   language: string;
   level: string | null;
   startedAt: string;
@@ -328,8 +325,6 @@ async function buildActiveUsers(from: Date, to: Date): Promise<ActiveUserRow[]> 
   const userInfoRows = await db
     .select({
       id: usersTable.id,
-      name: usersTable.name,
-      email: usersTable.email,
       createdAt: usersTable.createdAt,
     })
     .from(usersTable)
@@ -343,8 +338,6 @@ async function buildActiveUsers(from: Date, to: Date): Promise<ActiveUserRow[]> 
     const p = progresses.get(r.userId);
     return {
       userId: r.userId,
-      name: u?.name ?? `User #${r.userId}`,
-      email: u?.email ?? '',
       exercisesInPeriod: r.exercises,
       chatMessagesInPeriod: r.chatMsgs,
       chatCostUsd: r.costMicro / 1_000_000,
@@ -427,8 +420,6 @@ async function buildChatTranscripts(from: Date, to: Date): Promise<ChatTranscrip
     .select({
       conversationId: chatConversationsTable.id,
       userId: chatConversationsTable.userId,
-      userName: usersTable.name,
-      userEmail: usersTable.email,
       language: chatConversationsTable.language,
       level: chatConversationsTable.level,
       startedAt: chatConversationsTable.startedAt,
@@ -438,7 +429,6 @@ async function buildChatTranscripts(from: Date, to: Date): Promise<ChatTranscrip
     })
     .from(chatConversationsTable)
     .innerJoin(chatMessagesTable, eq(chatMessagesTable.conversationId, chatConversationsTable.id))
-    .leftJoin(usersTable, eq(chatConversationsTable.userId, usersTable.id))
     .where(and(
       gte(chatMessagesTable.createdAt, from),
       lte(chatMessagesTable.createdAt, to),
@@ -446,8 +436,6 @@ async function buildChatTranscripts(from: Date, to: Date): Promise<ChatTranscrip
     .groupBy(
       chatConversationsTable.id,
       chatConversationsTable.userId,
-      usersTable.name,
-      usersTable.email,
       chatConversationsTable.language,
       chatConversationsTable.level,
       chatConversationsTable.startedAt,
@@ -490,8 +478,6 @@ async function buildChatTranscripts(from: Date, to: Date): Promise<ChatTranscrip
   return convRows.map((r) => ({
     conversationId: r.conversationId,
     userId: r.userId,
-    userName: r.userName ?? `User #${r.userId}`,
-    userEmail: r.userEmail ?? '',
     language: r.language,
     level: r.level,
     startedAt: r.startedAt?.toISOString() ?? '',
