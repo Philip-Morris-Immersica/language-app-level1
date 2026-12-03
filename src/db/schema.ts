@@ -143,6 +143,15 @@ export const adminStatsSnapshotTable = pgTable("admin_stats_snapshot", {
   computedAt: timestamp("computed_at").notNull().defaultNow(),
 });
 
+// Monthly aggregate statistics, one row per month ("2026-12"). Counts only, no
+// user IDs, so they are kept after inactive accounts are deleted. Written by
+// the daily cron (see `lib/admin/monthlyStats.ts`).
+export const monthlyStatsTable = pgTable("monthly_stats", {
+  month: varchar({ length: 7 }).primaryKey(),
+  dataJson: text("data_json").notNull(),
+  computedAt: timestamp("computed_at").notNull().defaultNow(),
+});
+
 // Password reset tokens — short-lived, single-use tokens for forgot-password flow.
 // We store ONLY a SHA-256 hash of the raw token (never plaintext) so a DB leak
 // can't be used to reset anyone's password. The raw token is sent to the user

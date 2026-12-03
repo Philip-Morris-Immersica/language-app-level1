@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { refreshAllProgressStats } from '@/lib/admin/userProgress';
+import { updateMonthlyStats } from '@/lib/admin/monthlyStats';
 
 /**
- * Daily rebuild of the learner progress cache + dashboard snapshot.
+ * Daily rebuild of the learner progress cache + dashboard snapshot, then the
+ * monthly aggregate statistics.
  * Scheduled in `vercel.json`; Vercel sends `Authorization: Bearer $CRON_SECRET`.
  */
 export const maxDuration = 300;
@@ -15,5 +17,6 @@ export async function GET(req: NextRequest) {
   }
   const started = Date.now();
   const result = await refreshAllProgressStats();
-  return NextResponse.json({ ok: true, ...result, ms: Date.now() - started });
+  const monthly = await updateMonthlyStats();
+  return NextResponse.json({ ok: true, ...result, monthly: monthly.updated, ms: Date.now() - started });
 }

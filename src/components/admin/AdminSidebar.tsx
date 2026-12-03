@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, MessageSquare, Users, FileText,
-  MessageCircle, Key, ShieldCheck, BookOpen, ClipboardList, ThumbsUp
+  MessageCircle, Key, ShieldCheck, BookOpen, ClipboardList, ThumbsUp, CalendarDays
 } from 'lucide-react';
 import type { AdminRole } from '@/lib/admin/getCurrentAdmin';
 
@@ -27,6 +27,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/admin/feedback', label: 'Feedback', icon: <ThumbsUp className="w-4 h-4" /> },
   { href: '/admin/users', label: 'Users', icon: <Users className="w-4 h-4" /> },
   { href: '/admin/reports', label: 'Reports', icon: <FileText className="w-4 h-4" /> },
+  { href: '/admin/monthly', label: 'Monthly stats', icon: <CalendarDays className="w-4 h-4" /> },
   { href: '/admin/prompts', label: 'Prompts (IT)', icon: <BookOpen className="w-4 h-4" />, minRole: 'it' },
   { href: '/admin/welcome-message', label: 'Welcome Msg (IT)', icon: <MessageCircle className="w-4 h-4" />, minRole: 'it' },
   { href: '/admin/api-keys', label: 'API Keys (IT)', icon: <Key className="w-4 h-4" />, minRole: 'it' },
